@@ -1,0 +1,42 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/bratislav2017-coder/java-calculator-ci
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push
+        run: |
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            -t "$IMAGE:sha-${GITHUB_SHA:0:7}" -t "$IMAGE:latest" \
+            --push .
+
+      - name: Pull and test
+        run: |
+          version="$IMAGE:sha-${GITHUB_SHA:0:7}"
+          docker pull "$version"
+          result=$(docker run --rm "$version" 1250 15)
+          echo "$result"
+          test "$result" = "1062.50"
+          echo "$version → $result" >> "$GITHUB_STEP_SUMMARY"
