@@ -11,4 +11,3 @@ java -jar target/calculator.jar 1250 15
 
 Результат — `1062.50`.
 
-Готовый JAR можно скачать со страницы успешного запуска Java CI в разделе Actions. Распакуйте архив calculator и запустите `java -jar calculator.jar 1250 15`.
